@@ -1,0 +1,42 @@
+name: CI/CD Pipeline com CodeQL
+
+on: [push, pull_request]
+
+jobs:
+  codeql-analysis:
+    name: '🔒 Análise CodeQL'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: python
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+
+  tests:
+    name: '🧪 Testes Automatizados'
+    needs: codeql-analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: pytest
+
+  deploy-stage:
+    name: '🚀 Deploy para Stage'
+    needs: [codeql-analysis, tests]
+    environment: stage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulate Deploy
+        run: echo "Deploy para ambiente de stage concluído!"
